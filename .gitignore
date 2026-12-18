@@ -7,3 +7,9 @@ local.properties
 captures/
 .externalNativeBuild/
 .cxx/
+
+# Release-Signing (niemals committen)
+*.p12
+*.jks
+*.keystore
+keystore.properties

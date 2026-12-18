@@ -12,14 +12,30 @@ android {
         applicationId = "com.github.shaeusler15.soundboard"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        // Release-Key kommt aus CI-Secrets (siehe docs/RELEASING.md).
+        // Ohne Umgebungsvariablen bleibt der Release-Build unsigniert.
+        val releaseStoreFile = System.getenv("RELEASE_STORE_FILE")
+        if (!releaseStoreFile.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                keyAlias = "soundboard"
+                keyPassword = System.getenv("RELEASE_STORE_PASSWORD")
+                storeType = "PKCS12"
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
