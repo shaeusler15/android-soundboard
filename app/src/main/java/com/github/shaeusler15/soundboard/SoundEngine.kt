@@ -47,11 +47,16 @@ class SoundEngine {
                     if (written <= 0) break
                     offset += written
                 }
+                if (playGeneration == generation && offset == samples.size) {
+                    waitForPlayback(track, samples.size, playGeneration)
+                }
                 if (playGeneration == generation) {
                     onFinished()
                 }
             } catch (_: IllegalStateException) {
                 // Stopping a track while it is writing is expected.
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
             } finally {
                 if (currentTrack === track) {
                     currentTrack = null
@@ -63,6 +68,22 @@ class SoundEngine {
                 }
                 track.release()
             }
+        }
+    }
+
+    private fun waitForPlayback(track: AudioTrack, frameCount: Int, playGeneration: Int) {
+        // write() only copies samples into the AudioTrack buffer. Without waiting
+        // for the playback head, stop()/release() in the finally block would cut
+        // the sound off after a few milliseconds.
+        val durationMillis = frameCount * 1_000L / SoundSynth.SAMPLE_RATE
+        val deadlineNanos = System.nanoTime() + (durationMillis + 1_000L) * 1_000_000L
+
+        while (
+            playGeneration == generation &&
+            track.playbackHeadPosition < frameCount &&
+            System.nanoTime() < deadlineNanos
+        ) {
+            Thread.sleep(10L)
         }
     }
 
