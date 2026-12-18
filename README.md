@@ -57,13 +57,15 @@ Wer Updates lieber automatisch bekommen möchte, kann die App zusätzlich über 
 - **3 Kategorien:** Party, Effekte und Klassiker
 - **Lautstärkeregler** direkt auf dem Startbildschirm
 - **Stop-Button**, falls es doch zu laut wird
-- Alle Sounds werden direkt in der App erzeugt – keine Audiodateien nötig
+- Alle eingebauten Sounds werden direkt in der App erzeugt – keine Audiodateien nötig
+- **Eigene Sounds:** aufnehmen (max. 30 Sekunden) oder Audiodateien importieren, mit eigenem Namen und Symbol; lange drücken zum Bearbeiten oder Löschen
 
 ## 🔒 Datenschutz
 
 - Kein Konto, keine Anmeldung
 - Keine Werbung und kein Tracking
-- Die App braucht **keine Berechtigungen** und hat **keinen Internetzugriff**
+- Die App hat **keinen Internetzugriff**; die Mikrofon-Berechtigung wird nur für eigene Aufnahmen abgefragt
+- Eigene Sounds werden nur lokal auf dem Handy gespeichert und nirgendwo hochgeladen
 - Funktioniert komplett offline
 
 ## ❓ Häufige Fragen

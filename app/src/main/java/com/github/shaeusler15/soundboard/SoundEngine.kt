@@ -3,6 +3,8 @@ package com.github.shaeusler15.soundboard
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.media.MediaPlayer
+import java.io.File
 import java.util.concurrent.Executors
 import kotlin.math.PI
 import kotlin.math.abs
@@ -18,6 +20,9 @@ class SoundEngine {
 
     @Volatile
     private var currentTrack: AudioTrack? = null
+
+    @Volatile
+    private var currentPlayer: MediaPlayer? = null
 
     @Volatile
     private var generation: Int = 0
@@ -87,6 +92,40 @@ class SoundEngine {
         }
     }
 
+    /** Spielt eine eigene Sound-Datei (Aufnahme oder Import) ab. */
+    fun playFile(file: File, volume: Float, onFinished: () -> Unit) {
+        stopCurrent()
+        val playGeneration = ++generation
+        try {
+            val player = MediaPlayer()
+            currentPlayer = player
+            player.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            player.setDataSource(file.absolutePath)
+            player.setVolume(volume.coerceIn(0f, 1f), volume.coerceIn(0f, 1f))
+            player.setOnCompletionListener {
+                if (currentPlayer === player) currentPlayer = null
+                player.release()
+                if (playGeneration == generation) onFinished()
+            }
+            player.setOnErrorListener { _, _, _ ->
+                if (currentPlayer === player) currentPlayer = null
+                player.release()
+                if (playGeneration == generation) onFinished()
+                true
+            }
+            player.prepare()
+            player.start()
+        } catch (_: Exception) {
+            currentPlayer = null
+            if (playGeneration == generation) onFinished()
+        }
+    }
+
     fun stop() {
         generation++
         stopCurrent()
@@ -98,6 +137,15 @@ class SoundEngine {
     }
 
     private fun stopCurrent() {
+        currentPlayer?.let { player ->
+            currentPlayer = null
+            try {
+                player.stop()
+            } catch (_: IllegalStateException) {
+                // Already stopped.
+            }
+            player.release()
+        }
         val track = currentTrack ?: return
         currentTrack = null
         try {
