@@ -260,7 +260,7 @@ private fun SoundboardApp(soundEngine: SoundEngine) {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 errorMessage = null
                                 playingId = sound.id
-                                val finished = {
+                                val finished: () -> Unit = {
                                     scope.launch {
                                         if (playingId == sound.id) playingId = null
                                     }
